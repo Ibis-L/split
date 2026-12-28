@@ -1,0 +1,7 @@
+/split
+/release/
+*.tar.gz
+*.tar.gz.sha256
+internal/ebpftrace/trace.bpf.o
+web/node_modules/
+web/dist/

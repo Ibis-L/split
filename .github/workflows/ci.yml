@@ -1,0 +1,24 @@
+name: ci
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with: { go-version-file: go.mod }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: sudo apt-get update && sudo apt-get install -y clang llvm libbpf-dev strace
+      - run: make bpf web
+      - run: go vet ./cmd/... ./internal/...
+      - run: go test -race ./cmd/... ./internal/...
+      - run: (cd web && npm test)
+      - run: sh scripts/noisy.sh && sh scripts/cascade.sh
+      - run: docker build -t split-base -f bench/base.Dockerfile bench
+      - run: CGO_ENABLED=0 go build -o split ./cmd/split
+      - run: python3 bench/run.py
